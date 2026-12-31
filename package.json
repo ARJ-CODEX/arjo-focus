@@ -1,0 +1,89 @@
+{
+  "name": "arjo-focus",
+  "version": "1.0.0",
+  "description": "ARJO Focus: Pomodoro and custom focus timers, tasks linked to sessions, a preview-only blocklist, statistics, streaks and profiles for Linux.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/*.test.mjs",
+    "icons": "python3 scripts/generate-icons.py",
+    "dist:linux": "umask 022 && electron-builder --linux AppImage deb --x64"
+  },
+  "author": "A.R.J",
+  "license": "SEE LICENSE IN LICENSE",
+  "private": true,
+  "homepage": "https://github.com/ARJ-CODEX",
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.arj.focus",
+    "productName": "ARJO Focus",
+    "asar": true,
+    "afterPack": "scripts/after-pack.js",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "core.js",
+      "index.html",
+      "style.css",
+      "app.js",
+      "icon-192.png",
+      "icon-512.png",
+      "arj-home.webp",
+      "arj-donate.webp",
+      "LICENSE",
+      "GUIDE.md"
+    ],
+    "linux": {
+      "artifactName": "ARJO-Focus-${version}-linux-${arch}.${ext}",
+      "category": "Utility",
+      "description": "ARJO Focus: Pomodoro and custom focus timers, tasks linked to sessions, a preview-only blocklist with hosts snippet copy, statistics with charts and streaks, generated sounds, and profiles. https://github.com/ARJ-CODEX",
+      "desktop": {
+        "entry": {
+          "Categories": "Utility;Office;",
+          "Comment": "Pomodoro focus timer with tasks and statistics",
+          "Keywords": "pomodoro;focus;timer;productivity;tasks;breaks;",
+          "Name": "ARJO Focus",
+          "StartupWMClass": "ARJO Focus"
+        }
+      },
+      "icon": "icon-512.png",
+      "maintainer": "A.R.J <ARJ-CODEX@users.noreply.github.com>",
+      "syncDesktopName": true,
+      "synopsis": "Pomodoro focus timer with tasks, blocklist and statistics.",
+      "target": [
+        {
+          "arch": [
+            "x64"
+          ],
+          "target": "AppImage"
+        },
+        {
+          "arch": [
+            "x64"
+          ],
+          "target": "deb"
+        }
+      ]
+    },
+    "deb": {
+      "depends": [
+        "libgtk-3-0",
+        "libnotify4",
+        "libnss3",
+        "libxss1",
+        "libxtst6",
+        "xdg-utils",
+        "libatspi2.0-0",
+        "libdrm2",
+        "libgbm1",
+        "libasound2"
+      ]
+    }
+  }
+}

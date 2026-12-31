@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>ARJO Focus</title>
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="menuBtn" class="icon-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="drawer">&#9776;</button>
+  <div class="brand">
+    <img src="icon-192.png" alt="" width="34" height="34">
+    <div class="brand-text"><strong>ARJO Focus</strong><span id="brandSub">Pomodoro, tasks and honest statistics</span></div>
+  </div>
+  <div class="topbar-stats" aria-label="Today summary">
+    <span id="topToday">Today 0 min</span>
+    <span id="topStreak">Streak 0 days</span>
+  </div>
+</header>
+
+<div id="scrim" hidden></div>
+<aside id="drawer" aria-label="Menu" aria-hidden="true" inert>
+  <div class="drawer-head">
+    <img src="icon-192.png" alt="" width="40" height="40">
+    <div><strong>ARJO Focus</strong><span>Focus timer for Linux</span></div>
+    <button id="drawerClose" class="icon-btn" type="button" aria-label="Close menu">&#10005;</button>
+  </div>
+  <nav class="drawer-nav" aria-label="Sections">
+    <button type="button" data-view="focus" class="nav-item is-active">Focus timer</button>
+    <button type="button" data-view="tasks" class="nav-item">Tasks</button>
+    <button type="button" data-view="blocklist" class="nav-item">Blocklist</button>
+    <button type="button" data-view="stats" class="nav-item">Statistics</button>
+    <button type="button" data-view="profiles" class="nav-item">Profiles</button>
+    <button type="button" data-view="guide" class="nav-item">Guide</button>
+  </nav>
+  <div class="drawer-foot">
+    <nav class="arj-links" aria-label="A.R.J links">
+      <a href="https://github.com/ARJ-CODEX" target="_blank" rel="noopener noreferrer" aria-label="A.R.J on GitHub" title="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
+      <a href="https://arj-apps.pages.dev" target="_blank" rel="noopener noreferrer" aria-label="A.R.J apps" title="A.R.J apps"><img src="arj-home.webp" alt=""></a>
+      <a href="https://arj-donate.pages.dev" target="_blank" rel="noopener noreferrer" aria-label="Support A.R.J" title="Support A.R.J"><img src="arj-donate.webp" alt=""></a>
+    </nav>
+    <p class="arj-copy">&copy; A.R.J</p>
+  </div>
+</aside>
+
+<main id="main">
+  <div id="notice" class="notice" role="status" hidden></div>
+
+  <!-- ============ FOCUS ============ -->
+  <section id="view-focus" class="view" aria-label="Focus timer">
+    <div class="focus-grid">
+      <div class="card timer-card">
+        <div class="phase-tabs" role="tablist" aria-label="Timer phase">
+          <button type="button" class="phase-tab is-active" data-phase="focus" role="tab" aria-selected="true">Focus</button>
+          <button type="button" class="phase-tab" data-phase="short" role="tab" aria-selected="false">Short break</button>
+          <button type="button" class="phase-tab" data-phase="long" role="tab" aria-selected="false">Long break</button>
+        </div>
+        <div class="ring-wrap">
+          <svg class="ring" viewBox="0 0 220 220" aria-hidden="true">
+            <circle class="ring-bg" cx="110" cy="110" r="96"></circle>
+            <circle id="ringFg" class="ring-fg" cx="110" cy="110" r="96"></circle>
+          </svg>
+          <div class="ring-center">
+            <div id="clock" aria-live="off">25:00</div>
+            <div id="phaseLabel">Ready to focus</div>
+            <div id="cycleDots" aria-label="Cycle progress"></div>
+          </div>
+        </div>
+        <div class="timer-actions">
+          <button id="startPauseBtn" class="btn primary big" type="button">Start focus</button>
+          <button id="skipBtn" class="btn" type="button">Skip</button>
+          <button id="resetBtn" class="btn" type="button">Reset</button>
+        </div>
+        <p id="timerHint" class="hint">Pick a task, then start. Finished and stopped sessions are recorded in Statistics.</p>
+      </div>
+
+      <div class="side-col">
+        <div class="card">
+          <h2>Session setup</h2>
+          <label class="field"><span>Profile</span>
+            <select id="profileSelect"></select>
+          </label>
+          <label class="field"><span>Task for this session</span>
+            <select id="taskSelect"><option value="">No task</option></select>
+          </label>
+          <div class="preset-row" aria-label="Quick focus lengths">
+            <button type="button" class="btn small preset" data-min="15">15 min</button>
+            <button type="button" class="btn small preset" data-min="25">25 min</button>
+            <button type="button" class="btn small preset" data-min="50">50 min</button>
+            <button type="button" class="btn small preset" data-min="90">90 min</button>
+          </div>
+          <form id="customForm" class="inline-form">
+            <label class="field grow"><span>Custom focus (minutes, 1-480)</span>
+              <input id="customMin" type="number" min="1" max="480" step="1" inputmode="numeric" placeholder="e.g. 40">
+            </label>
+            <button class="btn" type="submit">Set</button>
+          </form>
+          <p id="customNote" class="hint" hidden></p>
+        </div>
+
+        <div class="card">
+          <h2>Sound</h2>
+          <label class="field"><span>End-of-phase sound</span>
+            <select id="soundSelect">
+              <option value="chime">Chime</option>
+              <option value="bell">Bell</option>
+              <option value="soft">Soft tone</option>
+              <option value="none">Silent</option>
+            </select>
+          </label>
+          <label class="field"><span>Volume <output id="volumeOut">70</output></span>
+            <input id="volumeRange" type="range" min="0" max="100" step="1" value="70">
+          </label>
+          <label class="field"><span>Ambient sound while running</span>
+            <select id="ambientSelect">
+              <option value="none">None</option>
+              <option value="rain">Rain (generated)</option>
+              <option value="brown">Brown noise (generated)</option>
+            </select>
+          </label>
+          <div class="row wrap">
+            <button id="testSoundBtn" class="btn small" type="button">Test sound</button>
+            <label class="check"><input id="tickCheck" type="checkbox"> Tick each second</label>
+            <label class="check"><input id="notifyCheck" type="checkbox"> Desktop notification</label>
+          </div>
+          <p class="hint">All sounds are generated locally with WebAudio. Nothing is downloaded.</p>
+        </div>
+
+        <div class="card" id="blockedCard">
+          <h2>During this session, avoid</h2>
+          <p id="blockedEmpty" class="hint">Your blocklist is empty. Add distracting sites and apps in the Blocklist section.</p>
+          <ul id="blockedList" class="chip-list"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TASKS ============ -->
+  <section id="view-tasks" class="view" aria-label="Tasks" hidden>
+    <div class="card">
+      <h2>Tasks linked to sessions</h2>
+      <form id="taskForm" class="task-form">
+        <label class="field grow"><span>Task title</span>
+          <input id="taskTitle" type="text" maxlength="120" placeholder="What will you work on?" autocomplete="off">
+        </label>
+        <label class="field narrow"><span>Estimate (pomodoros)</span>
+          <input id="taskEstimate" type="number" min="1" max="99" step="1" value="1">
+        </label>
+        <label class="field grow"><span>Notes (optional)</span>
+          <input id="taskNotes" type="text" maxlength="1000" placeholder="Optional detail" autocomplete="off">
+        </label>
+        <button class="btn primary" type="submit" id="taskSubmit">Add task</button>
+        <button class="btn" type="button" id="taskCancelEdit" hidden>Cancel edit</button>
+      </form>
+      <div class="row wrap toolbar">
+        <label class="field grow"><span>Search</span>
+          <input id="taskSearch" type="search" maxlength="120" placeholder="Search title or notes">
+        </label>
+        <label class="field narrow"><span>Show</span>
+          <select id="taskFilter">
+            <option value="all">All</option>
+            <option value="open">Open</option>
+            <option value="done">Done</option>
+          </select>
+        </label>
+      </div>
+      <p id="taskCount" class="hint"></p>
+      <ul id="taskList" class="item-list"></ul>
+      <p id="taskEmpty" class="empty" hidden>No tasks match. Add your first task above.</p>
+    </div>
+  </section>
+
+  <!-- ============ BLOCKLIST ============ -->
+  <section id="view-blocklist" class="view" aria-label="Blocklist" hidden>
+    <div class="card">
+      <h2>Blocklist</h2>
+      <p class="hint">Keep a list of distracting sites and apps. ARJO Focus shows the list during focus sessions and can prepare a hosts-file snippet for you to copy. <strong>ARJO Focus never writes /etc/hosts itself</strong> and never closes other apps; applying the snippet is always your own manual step.</p>
+      <form id="blockForm" class="task-form">
+        <label class="field narrow"><span>Kind</span>
+          <select id="blockKind">
+            <option value="site">Website</option>
+            <option value="app">App</option>
+          </select>
+        </label>
+        <label class="field grow"><span id="blockValueLabel">Domain (e.g. example.com)</span>
+          <input id="blockValue" type="text" maxlength="320" placeholder="example.com" autocomplete="off" spellcheck="false">
+        </label>
+        <button class="btn primary" type="submit">Add to blocklist</button>
+      </form>
+      <label class="field"><span>Search blocklist</span>
+        <input id="blockSearch" type="search" maxlength="120" placeholder="Filter entries">
+      </label>
+      <p id="blockCount" class="hint"></p>
+      <ul id="blockList" class="item-list"></ul>
+      <p id="blockEmpty" class="empty" hidden>The blocklist is empty.</p>
+    </div>
+    <div class="card">
+      <h2>Hosts-file snippet (preview and copy only)</h2>
+      <label class="check"><input id="wwwCheck" type="checkbox" checked> Also include the www. form of each site</label>
+      <pre id="hostsPreview" class="code" tabindex="0" aria-label="Hosts snippet preview"></pre>
+      <div class="row wrap">
+        <button id="copyHostsBtn" class="btn primary" type="button">Copy snippet</button>
+        <button id="downloadHostsBtn" class="btn" type="button">Save snippet as file</button>
+      </div>
+      <p class="hint">To use it manually: open /etc/hosts in a text editor with administrator rights, paste the snippet, and save. Remove those lines to restore access. ARJO Focus does not do this step for you.</p>
+    </div>
+  </section>
+
+  <!-- ============ STATS ============ -->
+  <section id="view-stats" class="view" aria-label="Statistics" hidden>
+    <div class="stat-grid" id="statGrid"></div>
+    <div class="card">
+      <div class="row wrap between">
+        <h2>Focus minutes per day</h2>
+        <label class="field narrow"><span>Range</span>
+          <select id="chartRange">
+            <option value="7">7 days</option>
+            <option value="14" selected>14 days</option>
+            <option value="30">30 days</option>
+          </select>
+        </label>
+      </div>
+      <canvas id="chart" height="220" aria-label="Bar chart of focus minutes per day" role="img"></canvas>
+      <p id="chartSummary" class="hint"></p>
+    </div>
+    <div class="card">
+      <h2>Export and backup</h2>
+      <div class="row wrap">
+        <button id="exportCsvBtn" class="btn" type="button">Export sessions CSV</button>
+        <button id="exportJsonBtn" class="btn" type="button">Export backup JSON</button>
+        <label class="btn file-btn">Import backup JSON
+          <input id="importFile" type="file" accept="application/json,.json" hidden>
+        </label>
+        <button id="clearHistoryBtn" class="btn danger" type="button">Clear session history</button>
+      </div>
+      <p class="hint">Import replaces profiles, tasks, sessions and the blocklist after you confirm. Invalid entries in a backup are dropped and reported, never silently kept.</p>
+    </div>
+    <div class="card">
+      <h2>Session history</h2>
+      <label class="field narrow"><span>Show</span>
+        <select id="historyFilter">
+          <option value="all">All phases</option>
+          <option value="focus">Focus only</option>
+          <option value="short">Short breaks</option>
+          <option value="long">Long breaks</option>
+        </select>
+      </label>
+      <p id="historyCount" class="hint"></p>
+      <div class="table-scroll">
+        <table class="history-table">
+          <thead><tr><th>Started</th><th>Phase</th><th>Planned</th><th>Actual</th><th>Result</th><th>Task</th><th></th></tr></thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+      <p id="historyEmpty" class="empty" hidden>No sessions recorded yet. Complete or stop a timer and it will appear here.</p>
+    </div>
+  </section>
+
+  <!-- ============ PROFILES ============ -->
+  <section id="view-profiles" class="view" aria-label="Profiles" hidden>
+    <div class="card">
+      <h2>Profiles</h2>
+      <p class="hint">A profile stores focus and break lengths, the long-break rhythm, a daily goal and sound choices. Switching profiles is disabled while a phase is running or paused.</p>
+      <ul id="profileList" class="item-list"></ul>
+      <div class="row wrap">
+        <button id="newProfileBtn" class="btn primary" type="button">New profile</button>
+      </div>
+    </div>
+    <form id="profileForm" class="card" hidden>
+      <h2 id="profileFormTitle">Edit profile</h2>
+      <div class="form-grid">
+        <label class="field"><span>Name</span><input id="pfName" type="text" maxlength="60" required></label>
+        <label class="field"><span>Focus minutes (1-480)</span><input id="pfFocus" type="number" min="1" max="480" step="1" required></label>
+        <label class="field"><span>Short break minutes (1-120)</span><input id="pfShort" type="number" min="1" max="120" step="1" required></label>
+        <label class="field"><span>Long break minutes (1-240)</span><input id="pfLong" type="number" min="1" max="240" step="1" required></label>
+        <label class="field"><span>Long break every N focus sessions (2-12)</span><input id="pfEvery" type="number" min="2" max="12" step="1" required></label>
+        <label class="field"><span>Daily goal minutes (0 = off)</span><input id="pfGoal" type="number" min="0" max="1440" step="1" required></label>
+        <label class="field"><span>Sound</span>
+          <select id="pfSound"><option value="chime">Chime</option><option value="bell">Bell</option><option value="soft">Soft tone</option><option value="none">Silent</option></select>
+        </label>
+        <label class="field"><span>Volume (0-100)</span><input id="pfVolume" type="number" min="0" max="100" step="1" required></label>
+        <label class="field"><span>Ambient</span>
+          <select id="pfAmbient"><option value="none">None</option><option value="rain">Rain</option><option value="brown">Brown noise</option></select>
+        </label>
+        <label class="check"><input id="pfAutoBreak" type="checkbox"> Start break automatically</label>
+        <label class="check"><input id="pfAutoFocus" type="checkbox"> Start next focus automatically</label>
+      </div>
+      <div class="row wrap">
+        <button class="btn primary" type="submit">Save profile</button>
+        <button class="btn" type="button" id="profileCancel">Cancel</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ============ GUIDE ============ -->
+  <section id="view-guide" class="view" aria-label="Guide" hidden>
+    <div class="card guide">
+      <h2>Guide</h2>
+      <h3>The Pomodoro rhythm</h3>
+      <p>Work in one focused block, then take a short break. After several focus blocks (four in the Classic profile) take a longer break. ARJO Focus tracks the cycle for you: the dots under the clock show how many focus sessions of the current cycle are complete.</p>
+      <h3>Starting a session</h3>
+      <p>Choose a profile and optionally a task, then press <strong>Start focus</strong>. Use the quick lengths (15, 25, 50, 90 minutes) or a custom length for a one-off session without changing your profile. Pause keeps the remaining time; Skip ends the phase early and records the time actually spent; Reset returns to a full phase without recording.</p>
+      <h3>Tasks</h3>
+      <p>Add tasks with a pomodoro estimate. When a session is linked to a task, completed focus sessions count toward that task, so you can see estimate against reality. Marking a task done keeps its history.</p>
+      <h3>Blocklist</h3>
+      <p>The blocklist is a stored list of distracting sites and apps, shown during focus sessions as a reminder. For sites, ARJO Focus prepares a hosts-file snippet you can preview, copy, or save as a file. ARJO Focus never writes /etc/hosts and never closes other apps: if you want system-level blocking, paste the snippet into /etc/hosts yourself with administrator rights, and remove those lines when you want access back.</p>
+      <h3>Breaks</h3>
+      <p>Stand up, look away from the screen, drink water, and move. Short breaks are for resting your eyes and posture, not for starting another task. Profiles can start breaks or the next focus session automatically if you prefer a hands-free rhythm.</p>
+      <h3>Sounds</h3>
+      <p>End-of-phase sounds (chime, bell, soft tone, or silent), an optional per-second tick, and generated rain or brown-noise ambience are produced locally with WebAudio. Volume is stored per profile. Optional desktop notifications announce phase changes.</p>
+      <h3>Statistics, streaks and goals</h3>
+      <p>Statistics count actual focused time, not planned time. A streak day needs one completed focus session or at least ten focus minutes; today not being done yet does not break yesterday's streak. The daily goal comes from the active profile. Export sessions as CSV for a spreadsheet, or a full JSON backup you can import later. Import always asks first and reports any invalid entries it dropped.</p>
+      <h3>Keyboard</h3>
+      <p><strong>Space</strong> or <strong>S</strong> starts and pauses, <strong>K</strong> skips the phase, <strong>R</strong> resets, <strong>1-6</strong> switch sections, and <strong>Esc</strong> closes the menu or a dialog. Shortcuts do not fire while you are typing in a field.</p>
+      <h3>Your data</h3>
+      <p>Everything is stored locally on this computer. There is no account and no network use. If stored data is ever damaged, ARJO Focus recovers every valid entry it can, keeps a backup copy, and tells you what happened instead of failing silently. Limits: 20 profiles, 500 tasks, 500 blocklist entries, and the newest 5,000 sessions.</p>
+      <h3>Contributing</h3>
+      <p>Verified bug reporters who explicitly opt in may be credited by their chosen display name and GitHub profile as development contributors. Ownership remains with A.R.J.</p>
+    </div>
+  </section>
+</main>
+
+<div id="modalScrim" hidden>
+  <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalBody">
+    <h2 id="modalTitle">Confirm</h2>
+    <p id="modalBody"></p>
+    <div class="row wrap modal-actions">
+      <button id="modalCancel" class="btn" type="button">Cancel</button>
+      <button id="modalConfirm" class="btn primary" type="button">Confirm</button>
+    </div>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+
+<footer class="arj-footer">
+  <nav class="arj-links" aria-label="A.R.J links">
+    <a href="https://github.com/ARJ-CODEX" target="_blank" rel="noopener noreferrer" aria-label="A.R.J on GitHub" title="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
+    <a href="https://arj-apps.pages.dev" target="_blank" rel="noopener noreferrer" aria-label="A.R.J apps" title="A.R.J apps"><img src="arj-home.webp" alt=""></a>
+    <a href="https://arj-donate.pages.dev" target="_blank" rel="noopener noreferrer" aria-label="Support A.R.J" title="Support A.R.J"><img src="arj-donate.webp" alt=""></a>
+  </nav>
+  <p class="arj-copy">&copy; A.R.J</p>
+</footer>
+
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
